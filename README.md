@@ -17,6 +17,32 @@ pnpm preview # 빌드 결과 확인
 
 전시장에서는 `pnpm build` 후 `dist/`를 그대로 띄우고, 브라우저를 전체화면(F11)으로 둔다.
 
+## 배포 (Vercel)
+
+```
+feature 작업 ──▶ develop ──(PR · CI 통과)──▶ main
+                   │                         │
+            Vercel 미리보기 URL          Vercel 운영 배포
+```
+
+- `develop`에 푸시하면 Vercel이 **미리보기 URL**을 만든다. 여기서 먼저 확인한다.
+- `develop → main` PR을 열면 GitHub Actions(`.github/workflows/ci.yml`)가 린트·빌드를 돌린다.
+- PR을 `main`에 머지하면 Vercel이 **운영 사이트를 자동으로 다시 배포**한다.
+- 그 밖의 브랜치는 배포하지 않는다(`vercel.json`의 `git.deploymentEnabled`).
+
+### 처음 한 번만 하는 설정
+
+1. [vercel.com/new](https://vercel.com/new)에서 GitHub 저장소 `wall-dashboard`를 Import 한다.
+   빌드 설정은 `vercel.json`에 있으니 기본값 그대로 Deploy.
+2. Project → Settings → Environments → **Production** 의 Branch Tracking이 `main`인지 확인한다.
+3. Project → Settings → Environment Variables 에 `VITE_ADMIN_PASSCODE`를 넣는다
+   (Production · Preview 둘 다). 넣지 않으면 기본 암호 `wall2026`이 쓰인다.
+   값을 바꾼 뒤에는 다시 배포해야 반영된다.
+4. (권장) GitHub → Settings → Branches 에서 `main`에 규칙을 걸어 PR과 `CI / check` 통과를 필수로 한다.
+
+> 기록은 여전히 **각 브라우저의 localStorage**에 저장된다. 배포 주소를 여러 기기에서 열어도
+> 기록은 기기마다 따로 쌓이고, 미리보기 URL과 운영 URL도 서로 다른 저장소를 쓴다.
+
 ## 저장 방식
 
 모든 기록은 **브라우저의 localStorage**에 들어간다. 서버가 없으므로 기기와 브라우저가 바뀌면

@@ -27,18 +27,18 @@ export default function AdminPage() {
   if (!authed) return <PasscodeGate onPass={() => setAuthed(true)} />
 
   return (
-    <div className="min-h-full bg-wall-900 text-white">
-      <header className="sticky top-0 z-10 border-b border-white/10 bg-wall-800/95 backdrop-blur">
+    <div className="min-h-full bg-wall text-ink">
+      <header className="sticky top-0 z-10 border-b border-ink/10 bg-surface/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-6 py-4">
           <h1 className="text-lg font-semibold">표현의 벽 · 관리자</h1>
-          <span className="text-xs text-white/40">
+          <span className="text-xs text-ink/40">
             카드 {state.cards.length} · 연결 {state.links.length} · 마지막 저장{' '}
             {state.savedAt ? formatDateTime(state.savedAt) : '-'}
           </span>
           <div className="ml-auto flex gap-2">
             <button
               onClick={() => navigate('wall')}
-              className="rounded-md border border-white/15 px-3 py-2 text-sm text-white/70 transition hover:bg-white/5"
+              className="rounded-md border border-ink/15 px-3 py-2 text-sm text-ink/70 transition hover:bg-ink/5"
             >
               벽 화면으로
             </button>
@@ -47,7 +47,7 @@ export default function AdminPage() {
                 sessionStorage.removeItem(ADMIN_SESSION_KEY)
                 setAuthed(false)
               }}
-              className="rounded-md border border-white/15 px-3 py-2 text-sm text-white/70 transition hover:bg-white/5"
+              className="rounded-md border border-ink/15 px-3 py-2 text-sm text-ink/70 transition hover:bg-ink/5"
             >
               잠그기
             </button>
@@ -61,8 +61,8 @@ export default function AdminPage() {
               className={[
                 'rounded-t-md px-4 py-2.5 text-sm transition',
                 tab === t.id
-                  ? 'border-b-2 border-thread text-white'
-                  : 'text-white/45 hover:text-white/75',
+                  ? 'border-b-2 border-ink text-ink'
+                  : 'text-ink/45 hover:text-ink/75',
               ].join(' ')}
             >
               {t.label}
@@ -97,10 +97,10 @@ function PasscodeGate({ onPass }: { onPass: () => void }) {
   }
 
   return (
-    <div className="flex h-full min-h-screen items-center justify-center bg-wall-900 p-6">
-      <form onSubmit={submit} className="w-full max-w-sm rounded-xl border border-white/10 bg-wall-800 p-8">
-        <h1 className="text-lg font-semibold text-white">관리자 암호</h1>
-        <p className="mt-1 text-sm text-white/40">전시 운영자만 들어오는 화면입니다.</p>
+    <div className="flex h-full min-h-screen items-center justify-center bg-wall p-6">
+      <form onSubmit={submit} className="w-full max-w-sm rounded-xl border border-ink/10 bg-surface p-8">
+        <h1 className="text-lg font-semibold text-ink">관리자 암호</h1>
+        <p className="mt-1 text-sm text-ink/40">전시 운영자만 들어오는 화면입니다.</p>
         <input
           autoFocus
           type="password"
@@ -109,10 +109,10 @@ function PasscodeGate({ onPass }: { onPass: () => void }) {
             setValue(e.target.value)
             setError(false)
           }}
-          className="mt-6 w-full rounded-lg border border-white/15 bg-wall-700 px-4 py-3 text-white focus:border-thread focus:outline-none"
+          className="mt-6 w-full rounded-lg border border-ink/15 bg-field px-4 py-3 text-ink focus:border-ink focus:outline-none"
         />
-        {error && <p className="mt-2 text-sm text-thread">암호가 맞지 않습니다.</p>}
-        <button className="mt-5 w-full rounded-lg bg-thread px-4 py-3 font-medium text-white transition hover:brightness-110">
+        {error && <p className="mt-2 text-sm text-danger">암호가 맞지 않습니다.</p>}
+        <button className="mt-5 w-full rounded-lg bg-primary px-4 py-3 font-medium text-white transition hover:brightness-110">
           들어가기
         </button>
       </form>
@@ -138,14 +138,14 @@ function CardsTab() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="내용 · 작성자 검색"
-          className="w-72 rounded-lg border border-white/15 bg-wall-800 px-4 py-2.5 text-sm text-white placeholder:text-white/25 focus:border-thread focus:outline-none"
+          className="w-72 rounded-lg border border-ink/15 bg-surface px-4 py-2.5 text-sm text-ink placeholder:text-ink/25 focus:border-ink focus:outline-none"
         />
-        <span className="text-sm text-white/40">{rows.length}개</span>
+        <span className="text-sm text-ink/40">{rows.length}개</span>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-white/10">
+      <div className="overflow-hidden rounded-lg border border-ink/10">
         <table className="w-full text-sm">
-          <thead className="bg-white/5 text-left text-xs tracking-wide text-white/45 uppercase">
+          <thead className="bg-ink/5 text-left text-xs tracking-wide text-ink/45 uppercase">
             <tr>
               <th className="px-4 py-3 font-medium">내용</th>
               <th className="w-40 px-4 py-3 font-medium">작성자</th>
@@ -154,13 +154,13 @@ function CardsTab() {
               <th className="w-56 px-4 py-3 font-medium">관리</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/8">
+          <tbody className="divide-y divide-ink/8">
             {rows.map((card) => (
               <CardRow key={card.id} card={card} linkCount={countLinks(links, card.id)} />
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-white/35">
+                <td colSpan={5} className="px-4 py-10 text-center text-ink/35">
                   아직 카드가 없습니다.
                 </td>
               </tr>
@@ -178,7 +178,7 @@ function CardRow({ card, linkCount }: { card: WallCard; linkCount: number }) {
   const dirty = text !== card.text || author !== card.author
 
   return (
-    <tr className={card.hidden ? 'bg-white/[0.02] opacity-50' : ''}>
+    <tr className={card.hidden ? 'bg-ink/[0.02] opacity-50' : ''}>
       <td className="px-4 py-2">
         <input
           value={text}
@@ -186,7 +186,7 @@ function CardRow({ card, linkCount }: { card: WallCard; linkCount: number }) {
           onKeyDown={(e) => {
             if (e.key === 'Enter' && dirty) wallActions.updateCard(card.id, { text, author })
           }}
-          className="w-full rounded border border-transparent bg-transparent px-2 py-1.5 font-hand text-xl text-white hover:border-white/15 focus:border-thread focus:outline-none"
+          className="w-full rounded border border-transparent bg-transparent px-2 py-1.5 font-hand text-xl text-ink hover:border-ink/15 focus:border-ink focus:outline-none"
         />
       </td>
       <td className="px-4 py-2">
@@ -194,23 +194,23 @@ function CardRow({ card, linkCount }: { card: WallCard; linkCount: number }) {
           value={author}
           onChange={(e) => setAuthor(e.target.value)}
           placeholder="-"
-          className="w-full rounded border border-transparent bg-transparent px-2 py-1.5 text-white/70 placeholder:text-white/20 hover:border-white/15 focus:border-thread focus:outline-none"
+          className="w-full rounded border border-transparent bg-transparent px-2 py-1.5 text-ink/70 placeholder:text-ink/20 hover:border-ink/15 focus:border-ink focus:outline-none"
         />
       </td>
-      <td className="px-4 py-2 text-white/50">{linkCount}</td>
-      <td className="px-4 py-2 text-xs text-white/40">{formatDateTime(card.createdAt)}</td>
+      <td className="px-4 py-2 text-ink/50">{linkCount}</td>
+      <td className="px-4 py-2 text-xs text-ink/40">{formatDateTime(card.createdAt)}</td>
       <td className="px-4 py-2">
         <div className="flex items-center gap-1.5">
           <button
             disabled={!dirty}
             onClick={() => wallActions.updateCard(card.id, { text: text.trim(), author: author.trim() })}
-            className="rounded bg-thread px-2.5 py-1.5 text-xs whitespace-nowrap text-white transition hover:brightness-110 disabled:bg-white/10 disabled:text-white/30"
+            className="rounded bg-primary px-2.5 py-1.5 text-xs whitespace-nowrap text-white transition hover:brightness-110 disabled:bg-ink/10 disabled:text-ink/30"
           >
             저장
           </button>
           <button
             onClick={() => wallActions.updateCard(card.id, { hidden: !card.hidden })}
-            className="rounded border border-white/15 px-2.5 py-1.5 text-xs whitespace-nowrap text-white/70 transition hover:bg-white/5"
+            className="rounded border border-ink/15 px-2.5 py-1.5 text-xs whitespace-nowrap text-ink/70 transition hover:bg-ink/5"
           >
             {card.hidden ? '보이기' : '숨기기'}
           </button>
@@ -219,7 +219,7 @@ function CardRow({ card, linkCount }: { card: WallCard; linkCount: number }) {
               if (confirm(`"${card.text}" 카드를 지울까요? 연결된 선도 함께 사라집니다.`))
                 wallActions.removeCard(card.id)
             }}
-            className="rounded border border-thread/40 px-2.5 py-1.5 text-xs whitespace-nowrap text-thread transition hover:bg-thread/10"
+            className="rounded border border-danger/40 px-2.5 py-1.5 text-xs whitespace-nowrap text-danger transition hover:bg-danger/10"
           >
             삭제
           </button>
@@ -246,7 +246,7 @@ function WallTab() {
   return (
     <section>
       <div className="mb-4 flex flex-wrap items-center gap-3 text-sm">
-        <p className="text-white/50">
+        <p className="text-ink/50">
           카드를 끌어 옮기고, 두 장을 눌러 선을 잇거나 끊습니다.
         </p>
         <button
@@ -254,13 +254,13 @@ function WallTab() {
             if (confirm('모든 카드를 다시 흩뿌릴까요? 지금 배치는 사라집니다.'))
               wallActions.relayoutCards()
           }}
-          className="ml-auto rounded-md border border-white/15 px-3 py-2 text-white/70 transition hover:bg-white/5"
+          className="ml-auto rounded-md border border-ink/15 px-3 py-2 text-ink/70 transition hover:bg-ink/5"
         >
           자동 재배치
         </button>
       </div>
 
-      <div className="wall-surface relative h-[62vh] overflow-hidden rounded-xl border border-white/10">
+      <div className="wall-surface relative h-[62vh] overflow-hidden rounded-xl border border-ink/10">
         <WallCanvas
           cards={cards}
           links={links}
@@ -272,16 +272,16 @@ function WallTab() {
         />
       </div>
 
-      <div className="mt-4 flex min-h-12 flex-wrap items-center gap-3 rounded-lg border border-white/10 bg-wall-800 px-4 py-3 text-sm">
-        {selected.length === 0 && <span className="text-white/40">카드를 눌러 선택하세요.</span>}
+      <div className="mt-4 flex min-h-12 flex-wrap items-center gap-3 rounded-lg border border-ink/10 bg-surface px-4 py-3 text-sm">
+        {selected.length === 0 && <span className="text-ink/40">카드를 눌러 선택하세요.</span>}
         {selected.length === 1 && (
-          <span className="text-white/60">
+          <span className="text-ink/60">
             <b className="font-hand text-lg">{textOf(a)}</b> 선택됨 — 이을 카드를 하나 더 누르세요.
           </span>
         )}
         {selected.length === 2 && (
           <>
-            <span className="text-white/70">
+            <span className="text-ink/70">
               <b className="font-hand text-lg">{textOf(a)}</b>
               <span className="mx-2 text-thread">—</span>
               <b className="font-hand text-lg">{textOf(b)}</b>
@@ -292,7 +292,7 @@ function WallTab() {
                   if (existing) wallActions.removeLink(existing.id)
                   setSelected([])
                 }}
-                className="rounded-md border border-thread/40 px-3 py-2 text-thread transition hover:bg-thread/10"
+                className="rounded-md border border-danger/40 px-3 py-2 text-danger transition hover:bg-danger/10"
               >
                 선 끊기
               </button>
@@ -302,14 +302,14 @@ function WallTab() {
                   wallActions.addLink(a, b, 'admin')
                   setSelected([])
                 }}
-                className="rounded-md bg-thread px-3 py-2 text-white transition hover:brightness-110"
+                className="rounded-md bg-primary px-3 py-2 text-white transition hover:brightness-110"
               >
                 선으로 잇기
               </button>
             )}
             <button
               onClick={() => setSelected([])}
-              className="rounded-md border border-white/15 px-3 py-2 text-white/60 transition hover:bg-white/5"
+              className="rounded-md border border-ink/15 px-3 py-2 text-ink/60 transition hover:bg-ink/5"
             >
               선택 해제
             </button>
@@ -317,27 +317,27 @@ function WallTab() {
         )}
       </div>
 
-      <h2 className="mt-8 mb-3 text-sm tracking-wide text-white/45 uppercase">
+      <h2 className="mt-8 mb-3 text-sm tracking-wide text-ink/45 uppercase">
         연결 목록 {links.length}개
       </h2>
-      <ul className="divide-y divide-white/8 overflow-hidden rounded-lg border border-white/10">
+      <ul className="divide-y divide-ink/8 overflow-hidden rounded-lg border border-ink/10">
         {links.map((link) => (
           <li key={link.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
-            <span className="max-w-56 truncate font-hand text-lg text-white/85">{textOf(link.from)}</span>
+            <span className="max-w-56 truncate font-hand text-lg text-ink/85">{textOf(link.from)}</span>
             <span className="text-thread">—</span>
-            <span className="max-w-56 truncate font-hand text-lg text-white/85">{textOf(link.to)}</span>
-            <span className="ml-auto shrink-0 text-xs whitespace-nowrap text-white/30">
+            <span className="max-w-56 truncate font-hand text-lg text-ink/85">{textOf(link.to)}</span>
+            <span className="ml-auto shrink-0 text-xs whitespace-nowrap text-ink/30">
               {link.source === 'admin' ? '관리자' : '관람객'} · {formatDateTime(link.createdAt)}
             </span>
             <button
               onClick={() => wallActions.removeLink(link.id)}
-              className="shrink-0 rounded border border-white/15 px-2 py-1 text-xs whitespace-nowrap text-white/60 transition hover:bg-white/5"
+              className="shrink-0 rounded border border-ink/15 px-2 py-1 text-xs whitespace-nowrap text-ink/60 transition hover:bg-ink/5"
             >
               삭제
             </button>
           </li>
         ))}
-        {links.length === 0 && <li className="px-4 py-8 text-center text-white/35">아직 연결이 없습니다.</li>}
+        {links.length === 0 && <li className="px-4 py-8 text-center text-ink/35">아직 연결이 없습니다.</li>}
       </ul>
     </section>
   )
@@ -399,27 +399,27 @@ function DataTab() {
 
   return (
     <section className="max-w-2xl space-y-6">
-      <div className="rounded-lg border border-white/10 bg-wall-800 p-5">
+      <div className="rounded-lg border border-ink/10 bg-surface p-5">
         <h2 className="font-medium">지금 저장된 기록</h2>
-        <dl className="mt-3 grid grid-cols-2 gap-y-2 text-sm text-white/60 sm:grid-cols-4">
+        <dl className="mt-3 grid grid-cols-2 gap-y-2 text-sm text-ink/60 sm:grid-cols-4">
           <div>
-            <dt className="text-white/35">카드</dt>
+            <dt className="text-ink/35">카드</dt>
             <dd>{state.cards.length}개</dd>
           </div>
           <div>
-            <dt className="text-white/35">연결</dt>
+            <dt className="text-ink/35">연결</dt>
             <dd>{state.links.length}개</dd>
           </div>
           <div>
-            <dt className="text-white/35">용량</dt>
+            <dt className="text-ink/35">용량</dt>
             <dd>{(bytes / 1024).toFixed(1)} KB</dd>
           </div>
           <div>
-            <dt className="text-white/35">마지막 저장</dt>
+            <dt className="text-ink/35">마지막 저장</dt>
             <dd>{state.savedAt ? formatDateTime(state.savedAt) : '-'}</dd>
           </div>
         </dl>
-        <p className="mt-4 text-xs leading-relaxed text-white/35">
+        <p className="mt-4 text-xs leading-relaxed text-ink/35">
           기록은 이 브라우저의 localStorage에만 있습니다. 브라우저 데이터를 지우거나 기기를 바꾸면
           사라지니, 전시 기간에는 하루 한 번 JSON으로 내보내 두는 것을 권합니다.
         </p>
@@ -428,19 +428,19 @@ function DataTab() {
       <div className="flex flex-wrap gap-3">
         <button
           onClick={download}
-          className="rounded-lg bg-thread px-5 py-3 text-sm font-medium text-white transition hover:brightness-110"
+          className="rounded-lg bg-primary px-5 py-3 text-sm font-medium text-white transition hover:brightness-110"
         >
           JSON 내보내기
         </button>
         <button
           onClick={() => fileRef.current?.click()}
-          className="rounded-lg border border-white/15 px-5 py-3 text-sm text-white/75 transition hover:bg-white/5"
+          className="rounded-lg border border-ink/15 px-5 py-3 text-sm text-ink/75 transition hover:bg-ink/5"
         >
           JSON 가져오기
         </button>
         <button
           onClick={restore}
-          className="rounded-lg border border-white/15 px-5 py-3 text-sm text-white/75 transition hover:bg-white/5"
+          className="rounded-lg border border-ink/15 px-5 py-3 text-sm text-ink/75 transition hover:bg-ink/5"
         >
           직전 상태로 복원
         </button>
@@ -457,11 +457,11 @@ function DataTab() {
         />
       </div>
 
-      {message && <p className="text-sm text-white/60">{message}</p>}
+      {message && <p className="text-sm text-ink/60">{message}</p>}
 
-      <div className="rounded-lg border border-thread/30 bg-thread/5 p-5">
-        <h2 className="font-medium text-thread">전체 초기화</h2>
-        <p className="mt-1 text-sm text-white/50">
+      <div className="rounded-lg border border-danger/30 bg-danger/5 p-5">
+        <h2 className="font-medium text-danger">전체 초기화</h2>
+        <p className="mt-1 text-sm text-ink/50">
           모든 카드와 연결을 지웁니다. 되돌릴 수 없으니 먼저 내보내기를 하세요.
         </p>
         <button
@@ -471,7 +471,7 @@ function DataTab() {
             wallActions.resetAll()
             setMessage('모든 기록을 지웠습니다.')
           }}
-          className="mt-4 rounded-lg border border-thread px-5 py-3 text-sm text-thread transition hover:bg-thread/10"
+          className="mt-4 rounded-lg border border-danger px-5 py-3 text-sm text-danger transition hover:bg-danger/10"
         >
           전부 지우기
         </button>
@@ -551,7 +551,7 @@ function SettingsTab() {
           className="input"
         />
       </Field>
-      <p className="text-xs text-white/35">설정은 입력하는 즉시 저장됩니다.</p>
+      <p className="text-xs text-ink/35">설정은 입력하는 즉시 저장됩니다.</p>
     </section>
   )
 }
@@ -559,7 +559,7 @@ function SettingsTab() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm text-white/55">{label}</span>
+      <span className="mb-1.5 block text-sm text-ink/55">{label}</span>
       {children}
     </label>
   )

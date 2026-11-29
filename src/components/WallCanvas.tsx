@@ -108,13 +108,14 @@ export default function WallCanvas({
     <div ref={containerRef} className="absolute inset-0 overflow-hidden">
       {children}
       <LinkLayer links={links} positions={positions} highlightIds={highlightLinkIds} dimmed={dimmed} />
-      {cards.map((card) => {
+      {cards.map((card, i) => {
         const shown = drag && drag.id === card.id ? { ...card, x: drag.x, y: drag.y } : card
         return (
           <CardNote
             key={card.id}
             card={shown}
             header={cardHeader}
+            index={i + 1}
             highlighted={highlightCardId === card.id}
             selected={selectedIds?.has(card.id)}
             draggable={draggable}

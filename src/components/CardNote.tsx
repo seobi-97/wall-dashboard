@@ -4,6 +4,8 @@ import type { WallCard } from '../types'
 type Props = {
   card: WallCard
   header: string
+  /** 벽에 붙은 순서(1부터). 카드 머리에 번호로 찍힌다. */
+  index?: number
   /** 방금 붙은 카드 강조 */
   highlighted?: boolean
   selected?: boolean
@@ -12,9 +14,9 @@ type Props = {
   onClick?: () => void
 }
 
-/** 벽에 붙은 종이 한 장. 위치는 부모 캔버스 기준 비율 좌표로 잡는다. */
+/** 벽에 붙은 라벨 한 장. 위치는 부모 캔버스 기준 비율 좌표로 잡는다. */
 const CardNote = forwardRef<HTMLDivElement, Props>(function CardNote(
-  { card, header, highlighted, selected, draggable, onPointerDown, onClick },
+  { card, header, index, highlighted, selected, draggable, onPointerDown, onClick },
   ref,
 ) {
   return (
@@ -31,22 +33,29 @@ const CardNote = forwardRef<HTMLDivElement, Props>(function CardNote(
         } as React.CSSProperties
       }
       className={[
-        'absolute w-[clamp(132px,12.5vw,196px)] origin-center rounded-[2px] bg-paper px-3 py-2 text-wall-900 paper-shadow',
-        'transition-[box-shadow,filter] duration-300',
-        draggable ? 'cursor-grab active:cursor-grabbing touch-none' : '',
+        'absolute w-[clamp(140px,12vw,200px)] origin-center border-[1.5px] bg-paper paper-shadow',
+        'transition-[box-shadow,border-color] duration-300',
+        highlighted || selected ? 'border-thread' : 'border-ink',
+        draggable ? 'cursor-grab touch-none active:cursor-grabbing' : '',
         onClick ? 'cursor-pointer' : '',
         highlighted ? 'z-30 animate-[pop-in_520ms_cubic-bezier(.2,.9,.3,1.2)_both,glow-pulse_1.6s_ease-in-out_2]' : '',
-        selected ? 'z-30 ring-2 ring-thread ring-offset-2 ring-offset-wall-900' : '',
+        selected ? 'z-30 ring-4 ring-thread/25' : '',
       ].join(' ')}
     >
-      <p className="truncate border-b border-wall-900/15 pb-1 text-[7px] font-medium tracking-[0.12em] text-wall-900/45 uppercase">
-        {header}
-      </p>
-      <p className="pt-1.5 font-hand text-[clamp(19px,1.9vw,27px)] leading-[1.15] break-words whitespace-pre-wrap text-wall-900">
+      <div
+        className={[
+          'flex items-center justify-between gap-2 px-2 py-[3px] font-mono text-[8px] leading-none tracking-[0.14em] text-white uppercase',
+          highlighted || selected ? 'bg-thread' : 'bg-ink',
+        ].join(' ')}
+      >
+        <span className="truncate">{header}</span>
+        {index ? <span className="shrink-0 tabular-nums">№{String(index).padStart(3, '0')}</span> : null}
+      </div>
+      <p className="px-3 pt-2 pb-2.5 font-hand text-[clamp(21px,2vw,30px)] leading-[1.1] break-words whitespace-pre-wrap text-ink">
         {card.text}
       </p>
       {card.author ? (
-        <p className="pt-1 text-right font-hand text-[clamp(12px,1.1vw,16px)] text-wall-900/50">
+        <p className="-mt-1 truncate px-3 pb-2 text-right font-mono text-[9px] tracking-wide text-ink/50">
           — {card.author}
         </p>
       ) : null}

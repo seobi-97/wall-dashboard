@@ -1,13 +1,23 @@
 @import 'tailwindcss';
 
+/*
+ * 품앗이 포스터(ARTIWORK) 톤
+ * - 흰 종이 위 순수한 검정: 세로로 쌓은 큰 제목, 검은 라벨 박스 속 흰 글자
+ * - 사진 가장자리에 흩어진 픽셀 조각
+ * - 포인트 색은 코발트 블루 하나(실·강조)
+ */
 @theme {
   --font-hand: 'Nanum Pen Script', cursive;
-  --font-sans: 'Noto Sans KR', system-ui, sans-serif;
-  --color-wall-900: #121212;
-  --color-wall-800: #1c1c1e;
-  --color-wall-700: #2a2a2e;
-  --color-thread: #e01b24;
-  --color-paper: #f7f5ef;
+  --font-sans: 'Pretendard Variable', Pretendard, 'Noto Sans KR', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --color-wall: #ffffff;
+  --color-surface: #ffffff;
+  --color-field: #f5f5f3;
+  --color-ink: #0f0f0f;
+  --color-primary: #0f0f0f;
+  --color-thread: #2438f0;
+  --color-danger: #e02424;
+  --color-paper: #ffffff;
 }
 
 @layer base {
@@ -20,10 +30,11 @@
   body {
     margin: 0;
     font-family: var(--font-sans);
-    background: var(--color-wall-900);
-    color: #f5f5f5;
+    background: var(--color-wall);
+    color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
     overscroll-behavior: none;
+    font-feature-settings: 'ss06';
   }
 
   /* 키오스크에서 길게 눌러 생기는 선택/확대를 막는다 */
@@ -37,33 +48,41 @@
 @layer components {
   .input {
     width: 100%;
-    border-radius: 0.5rem;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    background: var(--color-wall-800);
+    border-radius: 0.375rem;
+    border: 1px solid rgba(15, 15, 15, 0.18);
+    background: var(--color-surface);
     padding: 0.625rem 0.875rem;
     font-size: 0.875rem;
-    color: #fff;
+    color: var(--color-ink);
     resize: vertical;
   }
   .input:focus {
     outline: none;
-    border-color: var(--color-thread);
+    border-color: var(--color-ink);
+  }
+
+  /* 포스터의 검은 라벨 박스: 줄마다 끊기는 검은 띠 위 흰 글자 */
+  .label-box {
+    background: var(--color-ink);
+    color: #fff;
+    padding: 0.12em 0.42em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 }
 
 @layer utilities {
   .wall-surface {
-    background-color: var(--color-wall-900);
-    background-image:
-      radial-gradient(120% 80% at 20% 0%, rgba(255, 255, 255, 0.07), transparent 60%),
-      radial-gradient(90% 70% at 85% 100%, rgba(255, 255, 255, 0.05), transparent 55%),
-      linear-gradient(180deg, #17171a 0%, #121214 60%, #0e0e10 100%);
+    background-color: var(--color-wall);
+    background-image: radial-gradient(rgba(15, 15, 15, 0.09) 1px, transparent 1.2px);
+    background-size: 28px 28px;
+    background-position: 14px 14px;
   }
 
   .paper-shadow {
     box-shadow:
-      0 1px 2px rgba(0, 0, 0, 0.5),
-      0 10px 24px -12px rgba(0, 0, 0, 0.9);
+      0 1px 0 rgba(15, 15, 15, 0.06),
+      0 14px 24px -16px rgba(15, 15, 15, 0.45);
   }
 
   .scrollbar-thin::-webkit-scrollbar {
@@ -71,7 +90,7 @@
     height: 8px;
   }
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.18);
+    background: rgba(15, 15, 15, 0.2);
     border-radius: 999px;
   }
 }
@@ -104,12 +123,42 @@
   0%,
   100% {
     box-shadow:
-      0 0 0 0 rgba(224, 27, 36, 0),
-      0 10px 24px -12px rgba(0, 0, 0, 0.9);
+      0 0 0 0 rgba(36, 56, 240, 0),
+      0 14px 24px -16px rgba(15, 15, 15, 0.45);
   }
   50% {
     box-shadow:
-      0 0 0 6px rgba(224, 27, 36, 0.35),
-      0 10px 24px -12px rgba(0, 0, 0, 0.9);
+      0 0 0 7px rgba(36, 56, 240, 0.22),
+      0 14px 24px -16px rgba(15, 15, 15, 0.45);
+  }
+}
+
+@keyframes pixel-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
   }
 }
