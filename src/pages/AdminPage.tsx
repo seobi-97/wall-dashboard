@@ -246,7 +246,7 @@ function WallTab() {
   )
 
   const handleCard = (id: string) => {
-    if (!anchor) return setAnchor(id)
+    if (!anchorCard) return setAnchor(id)
     if (id === anchor) return setAnchor(null)
     const existing = links.find(
       (l) => (l.from === anchor && l.to === id) || (l.from === id && l.to === anchor),
