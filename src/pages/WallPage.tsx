@@ -65,10 +65,12 @@ export default function WallPage() {
             <h1 className="text-[clamp(40px,5.2vw,88px)] leading-[0.98] font-black tracking-[-0.045em] whitespace-pre-line">
               {settings.title}
             </h1>
+{settings.subtitle.trim() && (
             <p className="mt-[2.2vh] max-w-3xl text-[clamp(12px,1.05vw,17px)] leading-[2] font-medium">
               <span className="label-box mr-1.5">Q.</span>
               <span className="label-box">{settings.subtitle}</span>
             </p>
+            )}
           </div>
         </header>
 
