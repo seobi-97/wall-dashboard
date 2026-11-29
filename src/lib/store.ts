@@ -50,41 +50,25 @@ export function useWall(): WallState {
 }
 
 export const wallActions = {
-  /** 관람객이 카드를 한 장 붙인다. linkTo에 적힌 기존 카드들과 빨간 실로 이어진다. */
-  addCard(input: { text: string; author?: string; linkTo?: string[] }): {
-    cardId: string
-    linkIds: string[]
-  } {
+  /** 관람객이 카드를 한 장 붙인다. 실로 잇는 일은 관리자만 한다(addLink). */
+  addCard(input: { text: string; author?: string }): { cardId: string } {
     const id = crypto.randomUUID()
     const now = Date.now()
-    const createdLinkIds: string[] = []
 
     commit((prev) => {
-      const spot = pickSpot(prev.cards)
       const card: WallCard = {
         id,
         text: input.text.trim(),
         author: (input.author ?? '').trim(),
-        ...spot,
+        ...pickSpot(prev.cards),
         createdAt: now,
         updatedAt: now,
         hidden: false,
       }
-
-      const newLinks: WallLink[] = []
-      for (const targetId of input.linkTo ?? []) {
-        if (targetId === id) continue
-        if (!prev.cards.some((c) => c.id === targetId)) continue
-        if (hasLink([...prev.links, ...newLinks], id, targetId)) continue
-        const linkId = crypto.randomUUID()
-        createdLinkIds.push(linkId)
-        newLinks.push({ id: linkId, from: id, to: targetId, createdAt: now, source: 'visitor' })
-      }
-
-      return { ...prev, cards: [...prev.cards, card], links: [...prev.links, ...newLinks] }
+      return { ...prev, cards: [...prev.cards, card] }
     })
 
-    return { cardId: id, linkIds: createdLinkIds }
+    return { cardId: id }
   },
 
   updateCard(id: string, patch: Partial<Pick<WallCard, 'text' | 'author' | 'hidden' | 'x' | 'y' | 'rotation'>>) {

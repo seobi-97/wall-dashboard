@@ -10,7 +10,6 @@ export default function WallPage() {
   const [, navigate] = useHashRoute()
   const [composing, setComposing] = useState(false)
   const [highlightCardId, setHighlightCardId] = useState<string | null>(null)
-  const [highlightLinkIds, setHighlightLinkIds] = useState<Set<string>>(new Set())
 
   const visibleCards = useMemo(() => cards.filter((c) => !c.hidden), [cards])
   const visibleIds = useMemo(() => new Set(visibleCards.map((c) => c.id)), [visibleCards])
@@ -19,14 +18,10 @@ export default function WallPage() {
     [links, visibleIds],
   )
 
-  const handleSubmit = (input: { text: string; author: string; linkTo: string[] }) => {
-    const { cardId, linkIds } = wallActions.addCard(input)
+  const handleSubmit = (input: { text: string; author: string }) => {
+    const { cardId } = wallActions.addCard(input)
     setHighlightCardId(cardId)
-    setHighlightLinkIds(new Set(linkIds))
-    window.setTimeout(() => {
-      setHighlightCardId(null)
-      setHighlightLinkIds(new Set())
-    }, 6000)
+    window.setTimeout(() => setHighlightCardId(null), 6000)
   }
 
   // 관리자 진입: 오른쪽 아래 작은 영역을 3번 연달아 눌러야 열린다(관람객 오진입 방지).
@@ -53,7 +48,6 @@ export default function WallPage() {
         links={visibleLinks}
         cardHeader={settings.cardHeader}
         highlightCardId={highlightCardId}
-        highlightLinkIds={highlightLinkIds}
       >
         <PixelScatter />
         <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[30vh] bg-gradient-to-b from-wall via-wall/85 to-transparent" />
@@ -61,7 +55,7 @@ export default function WallPage() {
 
         <header className="pointer-events-none absolute inset-x-0 top-0 z-20">
           <div className="flex items-start justify-between px-[3vw] pt-[3vh]">
-            <p className="font-mono text-[clamp(9px,0.75vw,12px)] tracking-[0.16em] text-ink/70 uppercase">
+            <p className="text-[clamp(9px,0.75vw,12px)] font-semibold tracking-[0.16em] text-ink/70 uppercase">
               <span className="label-box mr-2">③</span>품앗이 보드
             </p>
             <p className="text-[clamp(11px,0.95vw,15px)] font-black tracking-[-0.02em]">ARTIWORK</p>
@@ -71,10 +65,12 @@ export default function WallPage() {
             <h1 className="text-[clamp(40px,5.2vw,88px)] leading-[0.98] font-black tracking-[-0.045em] whitespace-pre-line">
               {settings.title}
             </h1>
+{settings.subtitle.trim() && (
             <p className="mt-[2.2vh] max-w-3xl text-[clamp(12px,1.05vw,17px)] leading-[2] font-medium">
-              <span className="label-box mr-1.5 font-mono">Q.</span>
+              <span className="label-box mr-1.5">Q.</span>
               <span className="label-box">{settings.subtitle}</span>
             </p>
+            )}
           </div>
         </header>
 
@@ -111,7 +107,7 @@ export default function WallPage() {
           </span>
         </button>
 
-        <dl className="flex justify-end gap-[clamp(16px,2vw,36px)] font-mono uppercase">
+        <dl className="flex justify-end gap-[clamp(16px,2vw,36px)] uppercase">
           <div className="text-right">
             <dt className="text-[clamp(8px,0.62vw,10px)] tracking-[0.18em] text-ink/45">Words</dt>
             <dd className="text-[clamp(18px,1.9vw,32px)] leading-none font-medium tabular-nums">{pad(visibleCards.length)}</dd>
@@ -137,7 +133,7 @@ export default function WallPage() {
       {composing && (
         <ComposeModal
           settings={settings}
-          cards={visibleCards}
+          nextIndex={visibleCards.length + 1}
           onSubmit={handleSubmit}
           onClose={() => setComposing(false)}
         />
