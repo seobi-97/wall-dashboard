@@ -27,7 +27,7 @@ function curve(a: Point, b: Point, id: string) {
   return `M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`
 }
 
-/** 카드 사이를 잇는 빨간 실. 카드 뒤에 깔리고 클릭을 가로채지 않는다. */
+/** 카드 사이를 잇는 파란 실. 카드 뒤에 깔리고 클릭을 가로채지 않는다. */
 export default function LinkLayer({ links, positions, highlightIds, dimmed }: Props) {
   return (
     <svg
@@ -47,9 +47,9 @@ export default function LinkLayer({ links, positions, highlightIds, dimmed }: Pr
               d={curve(a, b, link.id)}
               fill="none"
               stroke="var(--color-thread)"
-              strokeWidth={1.6}
-              strokeLinecap="round"
-              opacity={0.85}
+              strokeWidth={1.5}
+              strokeLinecap="square"
+              opacity={0.9}
               style={
                 isNew
                   ? ({
@@ -60,8 +60,8 @@ export default function LinkLayer({ links, positions, highlightIds, dimmed }: Pr
                   : undefined
               }
             />
-            <circle cx={a.x} cy={a.y} r={2.6} fill="var(--color-thread)" />
-            <circle cx={b.x} cy={b.y} r={2.6} fill="var(--color-thread)" />
+            <rect x={a.x - 3} y={a.y - 3} width={6} height={6} fill="var(--color-thread)" />
+            <rect x={b.x - 3} y={b.y - 3} width={6} height={6} fill="var(--color-thread)" />
           </g>
         )
       })}

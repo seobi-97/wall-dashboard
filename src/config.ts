@@ -20,7 +20,7 @@ export const IDLE_RESET_MS = 90_000
 export const LEGACY_CARD_HEADERS = ['FAVORITE FORM OF SELF-EXPRESSION?']
 
 export const DEFAULT_SETTINGS: WallSettings = {
-  title: 'WHAT IS YOUR FORM\nOF SELF_EXPRESSION?',
+  title: '품앗이 대시보드',
   subtitle: '당신의 단어를 한 장 남기고, 이미 걸린 단어와 실로 이어 보세요.',
   promptLabel: '당신을 표현하는 단어나 문장은 무엇인가요?',
   cardHeader: 'EXPRESSION',

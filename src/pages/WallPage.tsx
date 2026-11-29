@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import ComposeModal from '../components/ComposeModal'
+import PixelScatter from '../components/PixelScatter'
 import WallCanvas from '../components/WallCanvas'
 import { useHashRoute } from '../hooks/useHashRoute'
 import { useWall, wallActions } from '../lib/store'
@@ -40,8 +41,10 @@ export default function WallPage() {
   }
 
   useEffect(() => {
-    document.title = '표현의 벽'
+    document.title = '품앗이 보드'
   }, [])
+
+  const pad = (n: number) => String(n).padStart(3, '0')
 
   return (
     <main className="kiosk-lock wall-surface relative h-full w-full overflow-hidden">
@@ -52,29 +55,78 @@ export default function WallPage() {
         highlightCardId={highlightCardId}
         highlightLinkIds={highlightLinkIds}
       >
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[30vh] bg-gradient-to-b from-wall-900 via-wall-900/80 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[22vh] bg-gradient-to-t from-wall-900 via-wall-900/85 to-transparent" />
-        <header className="pointer-events-none absolute inset-x-0 top-0 z-20 px-8 pt-[6vh] text-center">
-          <h1 className="text-[clamp(26px,4.4vw,64px)] leading-[1.08] font-bold tracking-tight whitespace-pre-line text-white/92">
-            {settings.title}
-          </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-[clamp(12px,1.2vw,17px)] text-white/55">
-            {settings.subtitle}
-          </p>
+        <PixelScatter />
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[30vh] bg-gradient-to-b from-wall via-wall/85 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[20vh] bg-gradient-to-t from-wall via-wall/85 to-transparent" />
+
+        <header className="pointer-events-none absolute inset-x-0 top-0 z-20">
+          <div className="flex items-start justify-between px-[3vw] pt-[3vh]">
+            <p className="font-mono text-[clamp(9px,0.75vw,12px)] tracking-[0.16em] text-ink/70 uppercase">
+              <span className="label-box mr-2">③</span>품앗이 보드
+            </p>
+            <p className="text-[clamp(11px,0.95vw,15px)] font-black tracking-[-0.02em]">ARTIWORK</p>
+          </div>
+
+          <div className="mt-[1.5vh] flex flex-col items-center px-8 text-center">
+            <h1 className="text-[clamp(40px,5.2vw,88px)] leading-[0.98] font-black tracking-[-0.045em] whitespace-pre-line">
+              {settings.title}
+            </h1>
+            <p className="mt-[2.2vh] max-w-3xl text-[clamp(12px,1.05vw,17px)] leading-[2] font-medium">
+              <span className="label-box mr-1.5 font-mono">Q.</span>
+              <span className="label-box">{settings.subtitle}</span>
+            </p>
+          </div>
         </header>
+
+        {visibleCards.length === 0 && (
+          <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center">
+            <div className="animate-[rise-in_600ms_ease-out_both] text-center">
+              <div className="mx-auto mb-4 grid w-max grid-cols-3 gap-[3px]" aria-hidden>
+                {[1, 0, 1, 0, 1, 0, 1, 0, 1].map((on, i) => (
+                  <span key={i} className={on ? 'size-2.5 bg-ink' : 'size-2.5'} />
+                ))}
+              </div>
+              <p className="text-[clamp(14px,1.3vw,20px)] font-semibold tracking-tight">아직 비어 있는 벽이에요.</p>
+              <p className="mt-1 text-[clamp(12px,1vw,15px)] text-ink/50">첫 단어를 붙여 이 벽을 시작해 주세요.</p>
+            </div>
+          </div>
+        )}
       </WallCanvas>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-4 pb-[4vh]">
-        <p className="text-xs tracking-[0.18em] text-white/35 uppercase">
-          {visibleCards.length} words · {visibleLinks.length} threads
-        </p>
+      <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-20 grid grid-cols-[1fr_auto_1fr] items-end gap-6 px-[3vw] pb-[3.5vh]">
+        <ol className="space-y-1 text-[clamp(9px,0.72vw,12px)] leading-snug text-ink/60">
+          <li>① 서로의 일손을 보태던 오래된 나눔의 방식.</li>
+          <li>② 각자의 재능과 경험을 기꺼이 나누는 일.</li>
+        </ol>
+
         <button
           onClick={() => setComposing(true)}
-          className="pointer-events-auto rounded-full bg-thread px-10 py-5 text-lg font-medium text-white shadow-[0_8px_40px_-10px_rgba(224,27,36,0.8)] transition hover:brightness-110 active:scale-[0.98]"
+          className="group pointer-events-auto flex items-center gap-5 bg-primary py-[clamp(14px,1.6vh,22px)] pr-[clamp(18px,1.6vw,28px)] pl-[clamp(22px,2vw,34px)] text-[clamp(15px,1.25vw,21px)] font-bold tracking-tight text-white shadow-[0_18px_40px_-18px_rgba(15,15,15,0.7)] transition active:scale-[0.98]"
         >
           내 단어 붙이기
+          <span className="flex size-[1.9em] items-center justify-center bg-thread transition-transform group-hover:translate-x-1">
+            <svg viewBox="0 0 16 16" className="size-[0.85em]" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden>
+              <path d="M2 8h11M9 3.5 13.5 8 9 12.5" strokeLinecap="square" />
+            </svg>
+          </span>
         </button>
-      </div>
+
+        <dl className="flex justify-end gap-[clamp(16px,2vw,36px)] font-mono uppercase">
+          <div className="text-right">
+            <dt className="text-[clamp(8px,0.62vw,10px)] tracking-[0.18em] text-ink/45">Words</dt>
+            <dd className="text-[clamp(18px,1.9vw,32px)] leading-none font-medium tabular-nums">{pad(visibleCards.length)}</dd>
+          </div>
+          <div className="text-right">
+            <dt className="flex items-center justify-end gap-1.5 text-[clamp(8px,0.62vw,10px)] tracking-[0.18em] text-ink/45">
+              <span className="size-1.5 animate-[pixel-blink_2.4s_steps(1,end)_infinite] bg-thread" />
+              Threads
+            </dt>
+            <dd className="text-[clamp(18px,1.9vw,32px)] leading-none font-medium tabular-nums text-thread">
+              {pad(visibleLinks.length)}
+            </dd>
+          </div>
+        </dl>
+      </footer>
 
       <button
         onClick={openAdmin}
