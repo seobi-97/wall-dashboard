@@ -44,18 +44,18 @@ const CardNote = forwardRef<HTMLDivElement, Props>(function CardNote(
     >
       <div
         className={[
-          'flex items-center justify-between gap-2 px-2 py-[3px] font-mono text-[8px] leading-none tracking-[0.14em] text-white uppercase',
+          'flex items-center justify-between gap-2 px-2 py-[3px] text-[8px] leading-none font-semibold tracking-[0.14em] text-white uppercase',
           highlighted || selected ? 'bg-thread' : 'bg-ink',
         ].join(' ')}
       >
         <span className="truncate">{header}</span>
         {index ? <span className="shrink-0 tabular-nums">№{String(index).padStart(3, '0')}</span> : null}
       </div>
-      <p className="px-3 pt-2 pb-2.5 font-hand text-[clamp(21px,2vw,30px)] leading-[1.1] break-words whitespace-pre-wrap text-ink">
+      <p className="px-3 pt-2 pb-2.5 text-[clamp(16px,1.45vw,22px)] leading-[1.25] font-semibold tracking-[-0.02em] break-words whitespace-pre-wrap text-ink">
         {card.text}
       </p>
       {card.author ? (
-        <p className="-mt-1 truncate px-3 pb-2 text-right font-mono text-[9px] tracking-wide text-ink/50">
+        <p className="-mt-1 truncate px-3 pb-2 text-right text-[10px] font-medium text-ink/50">
           — {card.author}
         </p>
       ) : null}

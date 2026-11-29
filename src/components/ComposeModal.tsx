@@ -77,7 +77,7 @@ export default function ComposeModal({ settings, nextIndex, onSubmit, onClose }:
           posted ? 'opacity-0' : 'animate-[rise-in_320ms_ease-out_both]',
         ].join(' ')}
       >
-        <span className="label-box mr-2 font-mono">Q.</span>
+        <span className="label-box mr-2">Q.</span>
         <span className="label-box">{settings.promptLabel}</span>
       </h2>
 
@@ -93,7 +93,7 @@ export default function ComposeModal({ settings, nextIndex, onSubmit, onClose }:
       >
         <div
           className={[
-            'flex items-center justify-between px-4 py-1.5 font-mono text-[11px] tracking-[0.16em] text-white uppercase transition-colors duration-500',
+            'flex items-center justify-between px-4 py-1.5 text-[11px] font-semibold tracking-[0.16em] text-white uppercase transition-colors duration-500',
             posted ? 'bg-thread' : 'bg-ink',
           ].join(' ')}
         >
@@ -118,11 +118,11 @@ export default function ComposeModal({ settings, nextIndex, onSubmit, onClose }:
           rows={3}
           placeholder="여기에 적어 주세요"
           aria-label={settings.promptLabel}
-          className="block w-full resize-none bg-transparent px-6 pt-5 pb-2 font-hand text-[clamp(40px,4.4vw,60px)] leading-[1.08] text-ink placeholder:text-ink/18 focus:outline-none"
+          className="block w-full resize-none bg-transparent px-6 pt-5 pb-2 text-[clamp(30px,3vw,42px)] leading-[1.2] font-bold tracking-[-0.03em] text-ink placeholder:text-ink/18 focus:outline-none"
         />
 
         <div className="flex items-center gap-2 px-6 pb-4">
-          <span className="font-hand text-2xl text-ink/45">—</span>
+          <span className="text-lg text-ink/40">—</span>
           <input
             value={author}
             readOnly={posted}
@@ -132,7 +132,7 @@ export default function ComposeModal({ settings, nextIndex, onSubmit, onClose }:
             }}
             placeholder={posted ? '' : '이름 또는 별명 (선택)'}
             aria-label="이름 또는 별명"
-            className="min-w-0 flex-1 border-b border-dashed border-ink/20 bg-transparent py-1 text-right font-hand text-2xl text-ink/70 placeholder:text-ink/25 focus:border-ink/50 focus:outline-none"
+            className="min-w-0 flex-1 border-b border-dashed border-ink/20 bg-transparent py-1 text-right text-base font-medium text-ink/70 placeholder:text-ink/25 focus:border-ink/50 focus:outline-none"
           />
         </div>
       </div>
@@ -147,7 +147,7 @@ export default function ComposeModal({ settings, nextIndex, onSubmit, onClose }:
         </div>
       ) : (
         <div className="mt-5 w-full max-w-[min(560px,92vw)] animate-[rise-in_480ms_ease-out_both]">
-          <div className="flex items-center justify-between font-mono text-[11px] tracking-wide">
+          <div className="flex items-center justify-between text-xs">
             <span className={error ? 'text-danger' : 'text-ink/45'}>
               {error ?? '단어 하나도 좋아요 · Enter로 붙이기'}
             </span>

@@ -186,7 +186,7 @@ function CardRow({ card, linkCount }: { card: WallCard; linkCount: number }) {
           onKeyDown={(e) => {
             if (e.key === 'Enter' && dirty) wallActions.updateCard(card.id, { text, author })
           }}
-          className="w-full rounded border border-transparent bg-transparent px-2 py-1.5 font-hand text-xl text-ink hover:border-ink/15 focus:border-ink focus:outline-none"
+          className="w-full rounded border border-transparent bg-transparent px-2 py-1.5 text-base font-semibold text-ink hover:border-ink/15 focus:border-ink focus:outline-none"
         />
       </td>
       <td className="px-4 py-2">
@@ -276,10 +276,10 @@ function WallTab() {
       <div className="mb-3 flex min-h-12 flex-wrap items-center gap-3 rounded-lg border border-ink/10 bg-surface px-4 py-3 text-sm">
         {anchorCard ? (
           <>
-            <span className="rounded bg-thread px-2 py-0.5 font-mono text-[11px] tracking-wider text-white uppercase">
+            <span className="rounded bg-thread px-2 py-0.5 text-[11px] font-semibold tracking-wider text-white uppercase">
               기준
             </span>
-            <b className="font-hand text-xl">{anchorCard.text}</b>
+            <b className="text-base font-semibold">{anchorCard.text}</b>
             <span className="text-ink/50">
               연결 {countLinks(links, anchorCard.id)}개 · 이을 카드를 누르세요
             </span>
@@ -303,7 +303,7 @@ function WallTab() {
               key={c.id}
               onClick={() => setAnchor(c.id)}
               className={[
-                'rounded-full border px-3 py-1 font-hand text-lg leading-tight transition',
+                'rounded-full border px-3 py-1 text-sm font-semibold leading-tight transition',
                 anchor === c.id ? 'border-thread bg-thread text-white' : 'border-ink/20 hover:border-ink',
               ].join(' ')}
             >
@@ -331,9 +331,9 @@ function WallTab() {
       <ul className="divide-y divide-ink/8 overflow-hidden rounded-lg border border-ink/10">
         {links.map((link) => (
           <li key={link.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
-            <span className="max-w-56 truncate font-hand text-lg text-ink/85">{textOf(link.from)}</span>
+            <span className="max-w-56 truncate font-semibold text-ink/85">{textOf(link.from)}</span>
             <span className="text-thread">—</span>
-            <span className="max-w-56 truncate font-hand text-lg text-ink/85">{textOf(link.to)}</span>
+            <span className="max-w-56 truncate font-semibold text-ink/85">{textOf(link.to)}</span>
             <span className="ml-auto shrink-0 text-xs whitespace-nowrap text-ink/30">
               {link.source === 'admin' ? '관리자' : '관람객'} · {formatDateTime(link.createdAt)}
             </span>

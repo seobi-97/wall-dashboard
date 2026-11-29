@@ -55,7 +55,7 @@ export default function WallPage() {
 
         <header className="pointer-events-none absolute inset-x-0 top-0 z-20">
           <div className="flex items-start justify-between px-[3vw] pt-[3vh]">
-            <p className="font-mono text-[clamp(9px,0.75vw,12px)] tracking-[0.16em] text-ink/70 uppercase">
+            <p className="text-[clamp(9px,0.75vw,12px)] font-semibold tracking-[0.16em] text-ink/70 uppercase">
               <span className="label-box mr-2">③</span>품앗이 보드
             </p>
             <p className="text-[clamp(11px,0.95vw,15px)] font-black tracking-[-0.02em]">ARTIWORK</p>
@@ -66,7 +66,7 @@ export default function WallPage() {
               {settings.title}
             </h1>
             <p className="mt-[2.2vh] max-w-3xl text-[clamp(12px,1.05vw,17px)] leading-[2] font-medium">
-              <span className="label-box mr-1.5 font-mono">Q.</span>
+              <span className="label-box mr-1.5">Q.</span>
               <span className="label-box">{settings.subtitle}</span>
             </p>
           </div>
@@ -105,7 +105,7 @@ export default function WallPage() {
           </span>
         </button>
 
-        <dl className="flex justify-end gap-[clamp(16px,2vw,36px)] font-mono uppercase">
+        <dl className="flex justify-end gap-[clamp(16px,2vw,36px)] uppercase">
           <div className="text-right">
             <dt className="text-[clamp(8px,0.62vw,10px)] tracking-[0.18em] text-ink/45">Words</dt>
             <dd className="text-[clamp(18px,1.9vw,32px)] leading-none font-medium tabular-nums">{pad(visibleCards.length)}</dd>
