@@ -20,7 +20,9 @@ export default function ComposeModal({ settings, nextIndex, onSubmit, onClose }:
   const [text, setText] = useState('')
   const [author, setAuthor] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [posted, setPosted] = useState(false)
+  // 붙인 순간의 번호를 잡아 둔다. 붙이고 나면 벽의 카드 수가 늘어 nextIndex가 하나 커지기 때문.
+  const [postedIndex, setPostedIndex] = useState<number | null>(null)
+  const posted = postedIndex !== null
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
@@ -62,11 +64,11 @@ export default function ComposeModal({ settings, nextIndex, onSubmit, onClose }:
       return setError('이 문구는 전시에 올릴 수 없어요. 다른 표현으로 적어 주세요.')
     setError(null)
     onSubmit({ text: value, author: author.trim() })
-    setPosted(true)
+    setPostedIndex(nextIndex)
     window.setTimeout(onClose, 3000)
   }
 
-  const number = `№${String(nextIndex).padStart(3, '0')}`
+  const number = `№${String(postedIndex ?? nextIndex).padStart(3, '0')}`
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white/75 p-4 backdrop-blur-md">

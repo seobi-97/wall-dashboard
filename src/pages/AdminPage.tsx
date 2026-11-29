@@ -246,13 +246,15 @@ function WallTab() {
   )
 
   const handleCard = (id: string) => {
+    // 다른 탭에서 기준 카드가 지워졌으면 기준이 없는 것으로 보고, 누른 카드를 새 기준으로 잡는다.
     if (!anchorCard) return setAnchor(id)
-    if (id === anchor) return setAnchor(null)
+    const base = anchorCard.id
+    if (id === base) return setAnchor(null)
     const existing = links.find(
-      (l) => (l.from === anchor && l.to === id) || (l.from === id && l.to === anchor),
+      (l) => (l.from === base && l.to === id) || (l.from === id && l.to === base),
     )
     if (existing) wallActions.removeLink(existing.id)
-    else wallActions.addLink(anchor, id, 'admin')
+    else wallActions.addLink(base, id, 'admin')
   }
 
   return (
@@ -320,7 +322,7 @@ function WallTab() {
           cardHeader={settings.cardHeader}
           draggable
           onMoveCard={(id, x, y) => wallActions.updateCard(id, { x, y })}
-          selectedIds={new Set(anchor ? [anchor] : [])}
+          selectedIds={new Set(anchorCard ? [anchorCard.id] : [])}
           onSelectCard={handleCard}
         />
       </div>
