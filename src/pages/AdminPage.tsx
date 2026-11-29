@@ -4,7 +4,7 @@ import { ADMIN_PASSCODE, ADMIN_SESSION_KEY, STORAGE_KEY } from '../config'
 import { useHashRoute } from '../hooks/useHashRoute'
 import { useWall, wallActions } from '../lib/store'
 import { normalize, readBackup, toExportJson } from '../lib/storage'
-import { countLinks, formatDateTime, hasLink } from '../lib/wall'
+import { countLinks, formatDateTime } from '../lib/wall'
 import type { WallCard } from '../types'
 
 type Tab = 'cards' | 'wall' | 'data' | 'settings'
@@ -30,7 +30,7 @@ export default function AdminPage() {
     <div className="min-h-full bg-wall text-ink">
       <header className="sticky top-0 z-10 border-b border-ink/10 bg-surface/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-6 py-4">
-          <h1 className="text-lg font-semibold">표현의 벽 · 관리자</h1>
+          <h1 className="text-lg font-semibold">품앗이 보드 · 관리자</h1>
           <span className="text-xs text-ink/40">
             카드 {state.cards.length} · 연결 {state.links.length} · 마지막 저장{' '}
             {state.savedAt ? formatDateTime(state.savedAt) : '-'}
@@ -231,23 +231,36 @@ function CardRow({ card, linkCount }: { card: WallCard; linkCount: number }) {
 
 function WallTab() {
   const { cards, links, settings } = useWall()
-  const [selected, setSelected] = useState<string[]>([])
+  // 기준 카드 하나를 고른 뒤, 다른 카드를 누를 때마다 그 카드와의 실을 바로 잇거나 끊는다.
+  const [anchor, setAnchor] = useState<string | null>(null)
 
-  const toggle = (id: string) =>
-    setSelected((prev) =>
-      prev.includes(id) ? prev.filter((p) => p !== id) : [...prev.slice(-1), id],
+  const textOf = (id?: string | null) => cards.find((c) => c.id === id)?.text ?? ''
+  const anchorCard = cards.find((c) => c.id === anchor)
+
+  const unlinked = useMemo(
+    () =>
+      cards
+        .filter((c) => !c.hidden && countLinks(links, c.id) === 0)
+        .sort((x, y) => y.createdAt - x.createdAt),
+    [cards, links],
+  )
+
+  const handleCard = (id: string) => {
+    if (!anchor) return setAnchor(id)
+    if (id === anchor) return setAnchor(null)
+    const existing = links.find(
+      (l) => (l.from === anchor && l.to === id) || (l.from === id && l.to === anchor),
     )
-
-  const [a, b] = selected
-  const pairLinked = a && b ? hasLink(links, a, b) : false
-  const existing = a && b ? links.find((l) => (l.from === a && l.to === b) || (l.from === b && l.to === a)) : undefined
-  const textOf = (id?: string) => cards.find((c) => c.id === id)?.text ?? ''
+    if (existing) wallActions.removeLink(existing.id)
+    else wallActions.addLink(anchor, id, 'admin')
+  }
 
   return (
     <section>
       <div className="mb-4 flex flex-wrap items-center gap-3 text-sm">
         <p className="text-ink/50">
-          카드를 끌어 옮기고, 두 장을 눌러 선을 잇거나 끊습니다.
+          카드를 끌어 옮길 수 있습니다. 카드 하나를 눌러 기준으로 잡고, 다른 카드를 누르면 실이 이어지고
+          한 번 더 누르면 끊깁니다.
         </p>
         <button
           onClick={() => {
@@ -260,6 +273,46 @@ function WallTab() {
         </button>
       </div>
 
+      <div className="mb-3 flex min-h-12 flex-wrap items-center gap-3 rounded-lg border border-ink/10 bg-surface px-4 py-3 text-sm">
+        {anchorCard ? (
+          <>
+            <span className="rounded bg-thread px-2 py-0.5 font-mono text-[11px] tracking-wider text-white uppercase">
+              기준
+            </span>
+            <b className="font-hand text-xl">{anchorCard.text}</b>
+            <span className="text-ink/50">
+              연결 {countLinks(links, anchorCard.id)}개 · 이을 카드를 누르세요
+            </span>
+            <button
+              onClick={() => setAnchor(null)}
+              className="ml-auto rounded-md border border-ink/15 px-3 py-2 text-ink/60 transition hover:bg-ink/5"
+            >
+              기준 해제
+            </button>
+          </>
+        ) : (
+          <span className="text-ink/45">벽에서 기준이 될 카드를 누르세요.</span>
+        )}
+      </div>
+
+      {unlinked.length > 0 && (
+        <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
+          <span className="mr-1 text-ink/50">아직 안 이어진 카드 {unlinked.length}장</span>
+          {unlinked.slice(0, 12).map((c) => (
+            <button
+              key={c.id}
+              onClick={() => setAnchor(c.id)}
+              className={[
+                'rounded-full border px-3 py-1 font-hand text-lg leading-tight transition',
+                anchor === c.id ? 'border-thread bg-thread text-white' : 'border-ink/20 hover:border-ink',
+              ].join(' ')}
+            >
+              {c.text}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="wall-surface relative h-[62vh] overflow-hidden rounded-xl border border-ink/10">
         <WallCanvas
           cards={cards}
@@ -267,54 +320,9 @@ function WallTab() {
           cardHeader={settings.cardHeader}
           draggable
           onMoveCard={(id, x, y) => wallActions.updateCard(id, { x, y })}
-          selectedIds={new Set(selected)}
-          onSelectCard={toggle}
+          selectedIds={new Set(anchor ? [anchor] : [])}
+          onSelectCard={handleCard}
         />
-      </div>
-
-      <div className="mt-4 flex min-h-12 flex-wrap items-center gap-3 rounded-lg border border-ink/10 bg-surface px-4 py-3 text-sm">
-        {selected.length === 0 && <span className="text-ink/40">카드를 눌러 선택하세요.</span>}
-        {selected.length === 1 && (
-          <span className="text-ink/60">
-            <b className="font-hand text-lg">{textOf(a)}</b> 선택됨 — 이을 카드를 하나 더 누르세요.
-          </span>
-        )}
-        {selected.length === 2 && (
-          <>
-            <span className="text-ink/70">
-              <b className="font-hand text-lg">{textOf(a)}</b>
-              <span className="mx-2 text-thread">—</span>
-              <b className="font-hand text-lg">{textOf(b)}</b>
-            </span>
-            {pairLinked ? (
-              <button
-                onClick={() => {
-                  if (existing) wallActions.removeLink(existing.id)
-                  setSelected([])
-                }}
-                className="rounded-md border border-danger/40 px-3 py-2 text-danger transition hover:bg-danger/10"
-              >
-                선 끊기
-              </button>
-            ) : (
-              <button
-                onClick={() => {
-                  wallActions.addLink(a, b, 'admin')
-                  setSelected([])
-                }}
-                className="rounded-md bg-primary px-3 py-2 text-white transition hover:brightness-110"
-              >
-                선으로 잇기
-              </button>
-            )}
-            <button
-              onClick={() => setSelected([])}
-              className="rounded-md border border-ink/15 px-3 py-2 text-ink/60 transition hover:bg-ink/5"
-            >
-              선택 해제
-            </button>
-          </>
-        )}
       </div>
 
       <h2 className="mt-8 mb-3 text-sm tracking-wide text-ink/45 uppercase">
@@ -515,16 +523,6 @@ function SettingsTab() {
         />
       </Field>
       <div className="grid grid-cols-2 gap-5">
-        <Field label="한 번에 이을 수 있는 최대 개수">
-          <input
-            type="number"
-            min={0}
-            max={10}
-            value={settings.maxLinksPerCard}
-            onChange={(e) => wallActions.updateSettings({ maxLinksPerCard: Number(e.target.value) })}
-            className="input"
-          />
-        </Field>
         <Field label="글자 수 제한">
           <input
             type="number"

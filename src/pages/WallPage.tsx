@@ -10,7 +10,6 @@ export default function WallPage() {
   const [, navigate] = useHashRoute()
   const [composing, setComposing] = useState(false)
   const [highlightCardId, setHighlightCardId] = useState<string | null>(null)
-  const [highlightLinkIds, setHighlightLinkIds] = useState<Set<string>>(new Set())
 
   const visibleCards = useMemo(() => cards.filter((c) => !c.hidden), [cards])
   const visibleIds = useMemo(() => new Set(visibleCards.map((c) => c.id)), [visibleCards])
@@ -19,14 +18,10 @@ export default function WallPage() {
     [links, visibleIds],
   )
 
-  const handleSubmit = (input: { text: string; author: string; linkTo: string[] }) => {
-    const { cardId, linkIds } = wallActions.addCard(input)
+  const handleSubmit = (input: { text: string; author: string }) => {
+    const { cardId } = wallActions.addCard(input)
     setHighlightCardId(cardId)
-    setHighlightLinkIds(new Set(linkIds))
-    window.setTimeout(() => {
-      setHighlightCardId(null)
-      setHighlightLinkIds(new Set())
-    }, 6000)
+    window.setTimeout(() => setHighlightCardId(null), 6000)
   }
 
   // 관리자 진입: 오른쪽 아래 작은 영역을 3번 연달아 눌러야 열린다(관람객 오진입 방지).
@@ -53,7 +48,6 @@ export default function WallPage() {
         links={visibleLinks}
         cardHeader={settings.cardHeader}
         highlightCardId={highlightCardId}
-        highlightLinkIds={highlightLinkIds}
       >
         <PixelScatter />
         <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[30vh] bg-gradient-to-b from-wall via-wall/85 to-transparent" />
@@ -137,7 +131,7 @@ export default function WallPage() {
       {composing && (
         <ComposeModal
           settings={settings}
-          cards={visibleCards}
+          nextIndex={visibleCards.length + 1}
           onSubmit={handleSubmit}
           onClose={() => setComposing(false)}
         />

@@ -1,4 +1,11 @@
-import { BACKUP_KEY, DEFAULT_SETTINGS, LEGACY_CARD_HEADERS, SCHEMA_VERSION, STORAGE_KEY } from '../config'
+import {
+  BACKUP_KEY,
+  DEFAULT_SETTINGS,
+  LEGACY_CARD_HEADERS,
+  LEGACY_SUBTITLES,
+  SCHEMA_VERSION,
+  STORAGE_KEY,
+} from '../config'
 import type { WallCard, WallLink, WallState } from '../types'
 
 export function emptyState(): WallState {
@@ -71,7 +78,9 @@ export function normalize(raw: unknown): WallState {
     links,
     settings: {
       title: str(s.title, DEFAULT_SETTINGS.title),
-      subtitle: str(s.subtitle, DEFAULT_SETTINGS.subtitle),
+      subtitle: LEGACY_SUBTITLES.includes(str(s.subtitle))
+        ? DEFAULT_SETTINGS.subtitle
+        : str(s.subtitle, DEFAULT_SETTINGS.subtitle),
       promptLabel: str(s.promptLabel, DEFAULT_SETTINGS.promptLabel),
       cardHeader: LEGACY_CARD_HEADERS.includes(str(s.cardHeader))
         ? DEFAULT_SETTINGS.cardHeader
