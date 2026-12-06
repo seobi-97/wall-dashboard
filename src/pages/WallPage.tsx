@@ -58,18 +58,32 @@ export default function WallPage() {
             <p className="text-[clamp(9px,0.75vw,12px)] font-semibold tracking-[0.16em] text-ink/70 uppercase">
               <span className="label-box mr-2">③</span>품앗이 보드
             </p>
-            <p className="text-[clamp(11px,0.95vw,15px)] font-black tracking-[-0.02em]">ARTIWORK</p>
+            <img
+              src="/artiwork-logo.png"
+              alt="ARTIWORK"
+              draggable={false}
+              className="h-[clamp(12px,1.05vw,18px)] w-auto select-none"
+            />
           </div>
 
           <div className="mt-[1.5vh] flex flex-col items-center px-8 text-center">
-            <h1 className="text-[clamp(40px,5.2vw,88px)] leading-[0.98] font-black tracking-[-0.045em] whitespace-pre-line">
-              {settings.title}
+            {/* 포스터 타이틀: '품'을 '앗이' 위에 쌓고, 오른쪽에 ①② 뜻풀이를 붙인다 */}
+            <h1
+              aria-label="품앗이"
+              className="relative flex flex-col items-center text-[clamp(48px,6vw,104px)] leading-[0.92] font-semibold tracking-[-0.04em]"
+            >
+              <span aria-hidden>품</span>
+              <span aria-hidden>앗이</span>
+              <ol className="absolute top-[14%] left-full ml-[0.18em] hidden space-y-[0.35em] text-left text-[clamp(11px,0.95vw,17px)] leading-snug font-medium tracking-[-0.01em] whitespace-nowrap md:block">
+                <li>① 서로의 일손을 보태던 오래된 나눔의 방식.</li>
+                <li>② 각자의 재능과 경험을 기꺼이 나누는 일.</li>
+              </ol>
             </h1>
-{settings.subtitle.trim() && (
-            <p className="mt-[2.2vh] max-w-3xl text-[clamp(12px,1.05vw,17px)] leading-[2] font-medium">
-              <span className="label-box mr-1.5">Q.</span>
-              <span className="label-box">{settings.subtitle}</span>
-            </p>
+            {settings.subtitle.trim() && (
+              <p className="mt-[2.2vh] max-w-3xl text-[clamp(12px,1.05vw,17px)] leading-[2] font-medium">
+                <span className="label-box mr-1.5">Q.</span>
+                <span className="label-box">{settings.subtitle}</span>
+              </p>
             )}
           </div>
         </header>
@@ -90,10 +104,8 @@ export default function WallPage() {
       </WallCanvas>
 
       <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-20 grid grid-cols-[1fr_auto_1fr] items-end gap-6 px-[3vw] pb-[3.5vh]">
-        <ol className="space-y-1 text-[clamp(9px,0.72vw,12px)] leading-snug text-ink/60">
-          <li>① 서로의 일손을 보태던 오래된 나눔의 방식.</li>
-          <li>② 각자의 재능과 경험을 기꺼이 나누는 일.</li>
-        </ol>
+        {/* 가운데 버튼을 화면 중앙에 두기 위한 빈 칸 */}
+        <div aria-hidden />
 
         <button
           onClick={() => setComposing(true)}

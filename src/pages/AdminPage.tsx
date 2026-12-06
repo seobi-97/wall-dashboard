@@ -495,14 +495,6 @@ function SettingsTab() {
 
   return (
     <section className="max-w-2xl space-y-5">
-      <Field label="큰 제목 (줄바꿈 가능)">
-        <textarea
-          rows={2}
-          value={settings.title}
-          onChange={(e) => wallActions.updateSettings({ title: e.target.value })}
-          className="input"
-        />
-      </Field>
       <Field label="부제 / 안내 문구">
         <input
           value={settings.subtitle}
