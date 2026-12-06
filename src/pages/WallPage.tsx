@@ -3,10 +3,11 @@ import ComposeModal from '../components/ComposeModal'
 import PixelScatter from '../components/PixelScatter'
 import WallCanvas from '../components/WallCanvas'
 import { useHashRoute } from '../hooks/useHashRoute'
-import { useWall, wallActions } from '../lib/store'
+import { useSyncStatus, useWall, wallActions } from '../lib/store'
 
 export default function WallPage() {
   const { cards, links, settings } = useWall()
+  const { loaded } = useSyncStatus()
   const [, navigate] = useHashRoute()
   const [composing, setComposing] = useState(false)
   const [highlightCardId, setHighlightCardId] = useState<string | null>(null)
@@ -18,8 +19,8 @@ export default function WallPage() {
     [links, visibleIds],
   )
 
-  const handleSubmit = (input: { text: string; author: string }) => {
-    const { cardId } = wallActions.addCard(input)
+  const handleSubmit = async (input: { text: string; author: string }) => {
+    const { cardId } = await wallActions.addCard(input)
     setHighlightCardId(cardId)
     window.setTimeout(() => setHighlightCardId(null), 6000)
   }
@@ -88,7 +89,7 @@ export default function WallPage() {
           </div>
         </header>
 
-        {visibleCards.length === 0 && (
+        {loaded && visibleCards.length === 0 && (
           <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center">
             <div className="animate-[rise-in_600ms_ease-out_both] text-center">
               <div className="mx-auto mb-4 grid w-max grid-cols-3 gap-[3px]" aria-hidden>

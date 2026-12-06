@@ -1,9 +1,10 @@
 import { useMemo, useRef, useState } from 'react'
 import WallCanvas from '../components/WallCanvas'
-import { ADMIN_PASSCODE, ADMIN_SESSION_KEY, STORAGE_KEY } from '../config'
+import { MAX_TEXT_LENGTH_LIMIT } from '../config'
 import { useHashRoute } from '../hooks/useHashRoute'
-import { useWall, wallActions } from '../lib/store'
-import { normalize, readBackup, toExportJson } from '../lib/storage'
+import { signIn, signOut, useAdminAuth } from '../lib/auth'
+import { useSyncStatus, useWall, wallActions } from '../lib/store'
+import { normalize, toExportJson } from '../lib/storage'
 import { countLinks, formatDateTime } from '../lib/wall'
 import type { WallCard } from '../types'
 
@@ -17,23 +18,40 @@ const TABS: { id: Tab; label: string }[] = [
 ]
 
 export default function AdminPage() {
-  const [authed, setAuthed] = useState(
-    () => sessionStorage.getItem(ADMIN_SESSION_KEY) === 'ok',
-  )
+  const auth = useAdminAuth()
   const [tab, setTab] = useState<Tab>('cards')
   const [, navigate] = useHashRoute()
   const state = useWall()
+  const sync = useSyncStatus()
 
-  if (!authed) return <PasscodeGate onPass={() => setAuthed(true)} />
+  if (auth.status === 'checking') return <GateShell title="확인 중…" />
+  if (auth.status === 'signedOut') return <LoginGate />
+  if (auth.status === 'notAdmin')
+    return (
+      <GateShell title="관리자 권한이 없는 계정">
+        <p className="mt-2 text-sm text-ink/50">
+          {auth.email} 계정은 관리자 명단(admins)에 없습니다. Supabase에서 명단에 추가한 뒤 다시 로그인해 주세요.
+        </p>
+        <button
+          onClick={() => void signOut()}
+          className="mt-6 w-full rounded-lg border border-ink/15 px-4 py-3 text-sm transition hover:bg-ink/5"
+        >
+          로그아웃
+        </button>
+      </GateShell>
+    )
 
   return (
     <div className="min-h-full bg-wall text-ink">
       <header className="sticky top-0 z-10 border-b border-ink/10 bg-surface/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-6 py-4">
           <h1 className="text-lg font-semibold">품앗이 보드 · 관리자</h1>
-          <span className="text-xs text-ink/40">
-            카드 {state.cards.length} · 연결 {state.links.length} · 마지막 저장{' '}
-            {state.savedAt ? formatDateTime(state.savedAt) : '-'}
+          <span className="flex items-center gap-1.5 text-xs text-ink/40">
+            <span
+              className={['size-1.5 rounded-full', sync.live ? 'bg-emerald-500' : 'bg-danger'].join(' ')}
+              aria-hidden
+            />
+            {sync.live ? '실시간 연결됨' : '연결 끊김'} · 카드 {state.cards.length} · 연결 {state.links.length}
           </span>
           <div className="ml-auto flex gap-2">
             <button
@@ -43,13 +61,11 @@ export default function AdminPage() {
               벽 화면으로
             </button>
             <button
-              onClick={() => {
-                sessionStorage.removeItem(ADMIN_SESSION_KEY)
-                setAuthed(false)
-              }}
+              onClick={() => void signOut()}
+              title={auth.email}
               className="rounded-md border border-ink/15 px-3 py-2 text-sm text-ink/70 transition hover:bg-ink/5"
             >
-              잠그기
+              로그아웃
             </button>
           </div>
         </div>
@@ -71,6 +87,14 @@ export default function AdminPage() {
         </nav>
       </header>
 
+      {sync.error && (
+        <div className="border-b border-danger/20 bg-danger/5">
+          <p className="mx-auto max-w-6xl px-6 py-2.5 text-sm text-danger">
+            {sync.error} — 화면은 DB 기준으로 다시 맞췄습니다.
+          </p>
+        </div>
+      )}
+
       <main className="mx-auto max-w-6xl px-6 py-8">
         {tab === 'cards' && <CardsTab />}
         {tab === 'wall' && <WallTab />}
@@ -81,42 +105,70 @@ export default function AdminPage() {
   )
 }
 
-function PasscodeGate({ onPass }: { onPass: () => void }) {
-  const [value, setValue] = useState('')
-  const [error, setError] = useState(false)
+function GateShell({ title, children }: { title: string; children?: React.ReactNode }) {
+  return (
+    <div className="flex h-full min-h-screen items-center justify-center bg-wall p-6">
+      <div className="w-full max-w-sm rounded-xl border border-ink/10 bg-surface p-8">
+        <h1 className="text-lg font-semibold text-ink">{title}</h1>
+        {children}
+      </div>
+    </div>
+  )
+}
 
-  const submit = (e: React.FormEvent) => {
+function LoginGate() {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (value === ADMIN_PASSCODE) {
-      sessionStorage.setItem(ADMIN_SESSION_KEY, 'ok')
-      onPass()
-    } else {
-      setError(true)
-      setValue('')
+    setBusy(true)
+    const message = await signIn(email.trim(), password)
+    setBusy(false)
+    if (message) {
+      setError(message)
+      setPassword('')
     }
   }
 
   return (
-    <div className="flex h-full min-h-screen items-center justify-center bg-wall p-6">
-      <form onSubmit={submit} className="w-full max-w-sm rounded-xl border border-ink/10 bg-surface p-8">
-        <h1 className="text-lg font-semibold text-ink">관리자 암호</h1>
+    <GateShell title="관리자 로그인">
+      <form onSubmit={submit}>
         <p className="mt-1 text-sm text-ink/40">전시 운영자만 들어오는 화면입니다.</p>
         <input
           autoFocus
-          type="password"
-          value={value}
+          type="email"
+          autoComplete="username"
+          placeholder="이메일"
+          value={email}
           onChange={(e) => {
-            setValue(e.target.value)
-            setError(false)
+            setEmail(e.target.value)
+            setError(null)
           }}
           className="mt-6 w-full rounded-lg border border-ink/15 bg-field px-4 py-3 text-ink focus:border-ink focus:outline-none"
         />
-        {error && <p className="mt-2 text-sm text-danger">암호가 맞지 않습니다.</p>}
-        <button className="mt-5 w-full rounded-lg bg-primary px-4 py-3 font-medium text-white transition hover:brightness-110">
-          들어가기
+        <input
+          type="password"
+          autoComplete="current-password"
+          placeholder="비밀번호"
+          value={password}
+          onChange={(e) => {
+            setPassword(e.target.value)
+            setError(null)
+          }}
+          className="mt-3 w-full rounded-lg border border-ink/15 bg-field px-4 py-3 text-ink focus:border-ink focus:outline-none"
+        />
+        {error && <p className="mt-2 text-sm text-danger">{error}</p>}
+        <button
+          disabled={busy || !email.trim() || !password}
+          className="mt-5 w-full rounded-lg bg-primary px-4 py-3 font-medium text-white transition hover:brightness-110 disabled:bg-ink/25"
+        >
+          {busy ? '확인 중…' : '로그인'}
         </button>
       </form>
-    </div>
+    </GateShell>
   )
 }
 
@@ -358,15 +410,6 @@ function DataTab() {
   const fileRef = useRef<HTMLInputElement>(null)
   const [message, setMessage] = useState<string | null>(null)
 
-  // 저장될 때마다 다시 렌더되므로 그때그때 재는 것으로 충분하다.
-  const bytes = (() => {
-    try {
-      return new Blob([localStorage.getItem(STORAGE_KEY) ?? '']).size
-    } catch {
-      return 0
-    }
-  })()
-
   const download = () => {
     const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '')
     const blob = new Blob([toExportJson(state)], { type: 'application/json' })
@@ -390,21 +433,16 @@ function DataTab() {
           )
         )
           return
-        wallActions.replaceAll(next)
-        setMessage('불러왔습니다.')
+        setMessage('불러오는 중…')
+        wallActions
+          .replaceAll(next)
+          .then(() => setMessage('불러왔습니다.'))
+          .catch(() => setMessage('불러오지 못했습니다. 위의 오류 메시지를 확인해 주세요.'))
       } catch {
         setMessage('파일을 읽지 못했습니다. 내보내기로 만든 JSON인지 확인해 주세요.')
       }
     }
     reader.readAsText(file)
-  }
-
-  const restore = () => {
-    const backup = readBackup()
-    if (!backup) return setMessage('복원할 백업이 없습니다.')
-    if (!confirm(`직전 상태(카드 ${backup.cards.length}개)로 되돌릴까요?`)) return
-    wallActions.replaceAll(backup)
-    setMessage('직전 상태로 되돌렸습니다.')
   }
 
   return (
@@ -421,17 +459,17 @@ function DataTab() {
             <dd>{state.links.length}개</dd>
           </div>
           <div>
-            <dt className="text-ink/35">용량</dt>
-            <dd>{(bytes / 1024).toFixed(1)} KB</dd>
+            <dt className="text-ink/35">숨긴 카드</dt>
+            <dd>{state.cards.filter((c) => c.hidden).length}개</dd>
           </div>
           <div>
-            <dt className="text-ink/35">마지막 저장</dt>
+            <dt className="text-ink/35">마지막 동기화</dt>
             <dd>{state.savedAt ? formatDateTime(state.savedAt) : '-'}</dd>
           </div>
         </dl>
         <p className="mt-4 text-xs leading-relaxed text-ink/35">
-          기록은 이 브라우저의 localStorage에만 있습니다. 브라우저 데이터를 지우거나 기기를 바꾸면
-          사라지니, 전시 기간에는 하루 한 번 JSON으로 내보내 두는 것을 권합니다.
+          기록은 Supabase 데이터베이스에 저장되어 어느 기기에서 열어도 같은 벽이 보입니다. 만일을 위해
+          전시 기간에는 하루 한 번 JSON으로 내보내 두는 것을 권합니다.
         </p>
       </div>
 
@@ -447,12 +485,6 @@ function DataTab() {
           className="rounded-lg border border-ink/15 px-5 py-3 text-sm text-ink/75 transition hover:bg-ink/5"
         >
           JSON 가져오기
-        </button>
-        <button
-          onClick={restore}
-          className="rounded-lg border border-ink/15 px-5 py-3 text-sm text-ink/75 transition hover:bg-ink/5"
-        >
-          직전 상태로 복원
         </button>
         <input
           ref={fileRef}
@@ -478,8 +510,10 @@ function DataTab() {
           onClick={() => {
             if (!confirm('정말 모든 기록을 지울까요?')) return
             if (!confirm('마지막 확인입니다. 되돌릴 수 없습니다.')) return
-            wallActions.resetAll()
-            setMessage('모든 기록을 지웠습니다.')
+            wallActions
+              .resetAll()
+              .then(() => setMessage('모든 기록을 지웠습니다.'))
+              .catch(() => setMessage('지우지 못했습니다. 위의 오류 메시지를 확인해 주세요.'))
           }}
           className="mt-4 rounded-lg border border-danger px-5 py-3 text-sm text-danger transition hover:bg-danger/10"
         >
@@ -521,9 +555,11 @@ function SettingsTab() {
           <input
             type="number"
             min={4}
-            max={200}
+            max={MAX_TEXT_LENGTH_LIMIT}
             value={settings.maxTextLength}
-            onChange={(e) => wallActions.updateSettings({ maxTextLength: Number(e.target.value) })}
+            onChange={(e) => wallActions.updateSettings({
+                maxTextLength: Math.min(MAX_TEXT_LENGTH_LIMIT, Math.max(4, Number(e.target.value) || 4)),
+              })}
             className="input"
           />
         </Field>
@@ -543,7 +579,7 @@ function SettingsTab() {
           className="input"
         />
       </Field>
-      <p className="text-xs text-ink/35">설정은 입력하는 즉시 저장됩니다.</p>
+      <p className="text-xs text-ink/35">설정은 입력을 멈추면 곧바로 저장되고, 열려 있는 모든 벽 화면에 반영됩니다.</p>
     </section>
   )
 }

@@ -1,12 +1,11 @@
 import {
-  BACKUP_KEY,
   DEFAULT_SETTINGS,
   LEGACY_CARD_HEADERS,
   LEGACY_SUBTITLES,
+  MAX_TEXT_LENGTH_LIMIT,
   SCHEMA_VERSION,
-  STORAGE_KEY,
 } from '../config'
-import type { WallCard, WallLink, WallState } from '../types'
+import type { WallCard, WallLink, WallSettings, WallState } from '../types'
 
 export function emptyState(): WallState {
   return {
@@ -24,8 +23,8 @@ const str = (v: unknown, fallback = '') => (typeof v === 'string' ? v : fallback
 const clamp01 = (v: number) => Math.min(0.97, Math.max(0.03, v))
 
 /**
- * 저장된 JSON은 손상되거나 옛 버전일 수 있다. 통째로 버리는 대신
- * 살릴 수 있는 항목만 추려 낸다 — 한 달치 기록을 날리지 않기 위한 장치.
+ * 가져온 JSON은 손상되거나 옛 버전일 수 있다. 통째로 버리는 대신
+ * 살릴 수 있는 항목만 추려 낸다. DB 제약(글자 수 등)에도 맞춘다.
  */
 export function normalize(raw: unknown): WallState {
   const base = emptyState()
@@ -37,8 +36,8 @@ export function normalize(raw: unknown): WallState {
         .filter((c): c is Record<string, unknown> => !!c && typeof c === 'object')
         .map((c) => ({
           id: str(c.id) || crypto.randomUUID(),
-          text: str(c.text).slice(0, 200),
-          author: str(c.author).slice(0, 40),
+          text: str(c.text).slice(0, MAX_TEXT_LENGTH_LIMIT),
+          author: str(c.author).slice(0, 20),
           x: clamp01(num(c.x, Math.random())),
           y: clamp01(num(c.y, Math.random())),
           rotation: num(c.rotation, 0),
@@ -71,67 +70,35 @@ export function normalize(raw: unknown): WallState {
         })
     : []
 
-  const s = (data.settings ?? {}) as Record<string, unknown>
   return {
     version: SCHEMA_VERSION,
     cards,
     links,
-    settings: {
-      title: str(s.title, DEFAULT_SETTINGS.title),
-      subtitle: LEGACY_SUBTITLES.includes(str(s.subtitle))
-        ? DEFAULT_SETTINGS.subtitle
-        : str(s.subtitle, DEFAULT_SETTINGS.subtitle),
-      promptLabel: str(s.promptLabel, DEFAULT_SETTINGS.promptLabel),
-      cardHeader: LEGACY_CARD_HEADERS.includes(str(s.cardHeader))
-        ? DEFAULT_SETTINGS.cardHeader
-        : str(s.cardHeader, DEFAULT_SETTINGS.cardHeader),
-      maxLinksPerCard: Math.max(0, num(s.maxLinksPerCard, DEFAULT_SETTINGS.maxLinksPerCard)),
-      maxTextLength: Math.max(4, num(s.maxTextLength, DEFAULT_SETTINGS.maxTextLength)),
-      bannedWords: Array.isArray(s.bannedWords)
-        ? s.bannedWords.filter((w): w is string => typeof w === 'string')
-        : [],
-    },
+    settings: normalizeSettings(data.settings),
     savedAt: num(data.savedAt, 0),
   }
 }
 
-export function loadState(): WallState {
-  for (const key of [STORAGE_KEY, BACKUP_KEY]) {
-    try {
-      const raw = localStorage.getItem(key)
-      if (!raw) continue
-      const parsed = normalize(JSON.parse(raw))
-      if (key === BACKUP_KEY) console.warn('[wall] 주 저장소를 읽지 못해 백업에서 복구했습니다.')
-      return parsed
-    } catch (err) {
-      console.error(`[wall] ${key} 읽기 실패`, err)
-    }
-  }
-  return emptyState()
-}
-
-let lastSerialized = ''
-
-export function saveState(state: WallState): WallState {
-  const next = { ...state, savedAt: Date.now() }
-  const serialized = JSON.stringify(next)
-  try {
-    // 덮어쓰기 직전 상태를 백업으로 한 세대 남긴다.
-    if (lastSerialized) localStorage.setItem(BACKUP_KEY, lastSerialized)
-    localStorage.setItem(STORAGE_KEY, serialized)
-    lastSerialized = serialized
-  } catch (err) {
-    console.error('[wall] 저장 실패', err)
-  }
-  return next
-}
-
-export function readBackup(): WallState | null {
-  try {
-    const raw = localStorage.getItem(BACKUP_KEY)
-    return raw ? normalize(JSON.parse(raw)) : null
-  } catch {
-    return null
+/** DB의 settings.data(jsonb)나 가져온 JSON의 settings를 빈 칸 없이 채운다. */
+export function normalizeSettings(raw: unknown): WallSettings {
+  const s = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
+  return {
+    title: str(s.title, DEFAULT_SETTINGS.title),
+    subtitle: LEGACY_SUBTITLES.includes(str(s.subtitle))
+      ? DEFAULT_SETTINGS.subtitle
+      : str(s.subtitle, DEFAULT_SETTINGS.subtitle),
+    promptLabel: str(s.promptLabel, DEFAULT_SETTINGS.promptLabel),
+    cardHeader: LEGACY_CARD_HEADERS.includes(str(s.cardHeader))
+      ? DEFAULT_SETTINGS.cardHeader
+      : str(s.cardHeader, DEFAULT_SETTINGS.cardHeader),
+    maxLinksPerCard: Math.max(0, num(s.maxLinksPerCard, DEFAULT_SETTINGS.maxLinksPerCard)),
+    maxTextLength: Math.min(
+      MAX_TEXT_LENGTH_LIMIT,
+      Math.max(4, num(s.maxTextLength, DEFAULT_SETTINGS.maxTextLength)),
+    ),
+    bannedWords: Array.isArray(s.bannedWords)
+      ? s.bannedWords.filter((w): w is string => typeof w === 'string')
+      : [],
   }
 }
 
