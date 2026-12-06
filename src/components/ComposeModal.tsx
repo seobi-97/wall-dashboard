@@ -170,7 +170,7 @@ export default function ComposeModal({ settings, nextIndex, onSubmit, onClose }:
               className="flex flex-[2] items-center justify-between bg-primary px-6 py-4 text-base font-bold text-white transition active:scale-[0.99] disabled:bg-ink/25"
             >
               벽에 붙이기
-              <span className="flex size-7 items-center justify-center bg-thread">
+              <span className="flex size-7 items-center justify-center bg-white text-ink">
                 <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden>
                   <path d="M2 8h11M9 3.5 13.5 8 9 12.5" strokeLinecap="square" />
                 </svg>

@@ -34,7 +34,7 @@ const DEFAULT_CLUSTERS: Cluster[] = [
  */
 export default function PixelScatter({ clusters = DEFAULT_CLUSTERS }: { clusters?: Cluster[] }) {
   const pixels = useMemo(() => {
-    const out: { key: string; x: number; y: number; dx: number; dy: number; size: number; blue: boolean; blink: number | null }[] = []
+    const out: { key: string; x: number; y: number; dx: number; dy: number; size: number; light: boolean; blink: number | null }[] = []
     for (const c of clusters) {
       const rand = rng(c.seed)
       for (let gx = -c.spread; gx <= c.spread; gx += 1) {
@@ -49,7 +49,7 @@ export default function PixelScatter({ clusters = DEFAULT_CLUSTERS }: { clusters
             dx: gx * CELL,
             dy: gy * CELL,
             size: big ? CELL * 2 : CELL,
-            blue: rand() > 0.94,
+            light: rand() > 0.94,
             blink: rand() > 0.88 ? 2.4 + rand() * 3 : null,
           })
         }
@@ -63,7 +63,7 @@ export default function PixelScatter({ clusters = DEFAULT_CLUSTERS }: { clusters
       {pixels.map((p) => (
         <span
           key={p.key}
-          className={p.blue ? 'absolute bg-thread' : 'absolute bg-ink'}
+          className={p.light ? 'absolute bg-white' : 'absolute bg-ink'}
           style={{
             left: `calc(${p.x}% + ${p.dx}px)`,
             top: `calc(${p.y}% + ${p.dy}px)`,
