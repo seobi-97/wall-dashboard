@@ -33,7 +33,7 @@ const CardNote = forwardRef<HTMLDivElement, Props>(function CardNote(
         } as React.CSSProperties
       }
       className={[
-        'absolute w-[clamp(140px,12vw,200px)] origin-center border-[1.5px] bg-paper paper-shadow',
+        'absolute w-max min-w-[clamp(140px,12vw,200px)] max-w-[clamp(220px,19vw,320px)] origin-center border-[1.5px] bg-paper paper-shadow',
         'transition-[box-shadow,border-color] duration-300',
         highlighted || selected ? 'border-thread' : 'border-ink',
         draggable ? 'cursor-grab touch-none active:cursor-grabbing' : '',
@@ -51,7 +51,7 @@ const CardNote = forwardRef<HTMLDivElement, Props>(function CardNote(
         <span className="truncate">{header}</span>
         {index ? <span className="shrink-0 tabular-nums">№{String(index).padStart(3, '0')}</span> : null}
       </div>
-      <p className="px-3 pt-2 pb-2.5 text-[clamp(16px,1.45vw,22px)] leading-[1.25] font-semibold tracking-[-0.02em] break-words whitespace-pre-wrap text-ink">
+      <p className="px-3 pt-2 pb-2.5 text-[clamp(14px,1.2vw,19px)] leading-[1.3] font-semibold tracking-[-0.02em] break-words break-keep whitespace-pre-wrap text-ink">
         {card.text}
       </p>
       {card.author ? (
