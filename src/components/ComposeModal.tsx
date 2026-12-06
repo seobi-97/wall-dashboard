@@ -7,7 +7,8 @@ type Props = {
   settings: WallSettings
   /** 이번에 붙을 카드 번호(№). 벽에 이미 걸린 카드 수 + 1 */
   nextIndex: number
-  onSubmit: (input: { text: string; author: string }) => void
+  /** 저장에 실패하면 reject 한다 */
+  onSubmit: (input: { text: string; author: string }) => Promise<void>
   onClose: () => void
 }
 
@@ -20,6 +21,7 @@ export default function ComposeModal({ settings, nextIndex, onSubmit, onClose }:
   const [text, setText] = useState('')
   const [author, setAuthor] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
   // 붙인 순간의 번호를 잡아 둔다. 붙이고 나면 벽의 카드 수가 늘어 nextIndex가 하나 커지기 때문.
   const [postedIndex, setPostedIndex] = useState<number | null>(null)
   const posted = postedIndex !== null
@@ -54,8 +56,8 @@ export default function ComposeModal({ settings, nextIndex, onSubmit, onClose }:
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose, posted])
 
-  const submit = () => {
-    if (posted) return
+  const submit = async () => {
+    if (posted || submitting) return
     const value = text.trim()
     if (!value) return setError('한 글자 이상 적어 주세요.')
     if (value.length > settings.maxTextLength)
@@ -63,8 +65,18 @@ export default function ComposeModal({ settings, nextIndex, onSubmit, onClose }:
     if (findBannedWord(value, settings.bannedWords))
       return setError('이 문구는 전시에 올릴 수 없어요. 다른 표현으로 적어 주세요.')
     setError(null)
-    onSubmit({ text: value, author: author.trim() })
-    setPostedIndex(nextIndex)
+    // 붙이기 전 번호를 잡아 둔다(낙관적 반영으로 벽의 카드 수가 먼저 늘어난다).
+    const index = nextIndex
+    setSubmitting(true)
+    try {
+      await onSubmit({ text: value, author: author.trim() })
+    } catch {
+      setError('지금은 벽에 붙일 수 없어요. 잠시 후 다시 시도해 주세요.')
+      return
+    } finally {
+      setSubmitting(false)
+    }
+    setPostedIndex(index)
     window.setTimeout(onClose, 3000)
   }
 
@@ -114,7 +126,7 @@ export default function ComposeModal({ settings, nextIndex, onSubmit, onClose }:
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault()
-              submit()
+              void submit()
             }
           }}
           rows={3}
@@ -130,7 +142,7 @@ export default function ComposeModal({ settings, nextIndex, onSubmit, onClose }:
             readOnly={posted}
             onChange={(e) => setAuthor(e.target.value.slice(0, 20))}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.nativeEvent.isComposing) submit()
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing) void submit()
             }}
             placeholder={posted ? '' : '이름 또는 별명 (선택)'}
             aria-label="이름 또는 별명"
@@ -165,11 +177,11 @@ export default function ComposeModal({ settings, nextIndex, onSubmit, onClose }:
               그만두기
             </button>
             <button
-              onClick={submit}
-              disabled={!text.trim()}
+              onClick={() => void submit()}
+              disabled={!text.trim() || submitting}
               className="flex flex-[2] items-center justify-between bg-primary px-6 py-4 text-base font-bold text-white transition active:scale-[0.99] disabled:bg-ink/25"
             >
-              벽에 붙이기
+              {submitting ? '붙이는 중…' : '벽에 붙이기'}
               <span className="flex size-7 items-center justify-center bg-white text-ink">
                 <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden>
                   <path d="M2 8h11M9 3.5 13.5 8 9 12.5" strokeLinecap="square" />
