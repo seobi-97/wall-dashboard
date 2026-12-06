@@ -132,7 +132,7 @@ export default function ComposeModal({ settings, nextIndex, onSubmit, onClose }:
           rows={3}
           placeholder="여기에 적어 주세요"
           aria-label={settings.promptLabel}
-          className="block w-full resize-none bg-transparent px-6 pt-5 pb-2 text-[clamp(30px,3vw,42px)] leading-[1.2] font-bold tracking-[-0.03em] text-ink placeholder:text-ink/18 focus:outline-none"
+          className="block w-full resize-none bg-transparent px-6 pt-5 pb-2 text-[clamp(26px,2.6vw,36px)] leading-[1.2] font-semibold tracking-[-0.03em] break-words break-keep text-ink placeholder:text-ink/18 focus:outline-none"
         />
 
         <div className="flex items-center gap-2 px-6 pb-4">
