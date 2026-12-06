@@ -27,7 +27,7 @@ function curve(a: Point, b: Point, id: string) {
   return `M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`
 }
 
-/** 카드 사이를 잇는 파란 실. 카드 뒤에 깔리고 클릭을 가로채지 않는다. */
+/** 카드 사이를 잇는 검은 실. 카드 뒤에 깔리고 클릭을 가로채지 않는다. */
 export default function LinkLayer({ links, positions, highlightIds, dimmed }: Props) {
   return (
     <svg

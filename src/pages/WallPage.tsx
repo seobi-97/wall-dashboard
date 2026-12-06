@@ -109,10 +109,10 @@ export default function WallPage() {
 
         <button
           onClick={() => setComposing(true)}
-          className="group pointer-events-auto flex items-center gap-5 bg-primary py-[clamp(14px,1.6vh,22px)] pr-[clamp(18px,1.6vw,28px)] pl-[clamp(22px,2vw,34px)] text-[clamp(15px,1.25vw,21px)] font-bold tracking-tight text-white shadow-[0_18px_40px_-18px_rgba(15,15,15,0.7)] transition active:scale-[0.98]"
+          className="group pointer-events-auto flex items-center gap-5 bg-primary py-[clamp(14px,1.6vh,22px)] pr-[clamp(18px,1.6vw,28px)] pl-[clamp(22px,2vw,34px)] text-[clamp(15px,1.25vw,21px)] font-bold tracking-tight text-white transition active:scale-[0.98]"
         >
           내 단어 붙이기
-          <span className="flex size-[1.9em] items-center justify-center bg-thread transition-transform group-hover:translate-x-1">
+          <span className="flex size-[1.9em] items-center justify-center bg-white text-ink transition-transform group-hover:translate-x-1">
             <svg viewBox="0 0 16 16" className="size-[0.85em]" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden>
               <path d="M2 8h11M9 3.5 13.5 8 9 12.5" strokeLinecap="square" />
             </svg>
@@ -126,10 +126,10 @@ export default function WallPage() {
           </div>
           <div className="text-right">
             <dt className="flex items-center justify-end gap-1.5 text-[clamp(8px,0.62vw,10px)] tracking-[0.18em] text-ink/45">
-              <span className="size-1.5 animate-[pixel-blink_2.4s_steps(1,end)_infinite] bg-thread" />
+              <span className="size-1.5 animate-[pixel-blink_2.4s_steps(1,end)_infinite] bg-ink/30" />
               Threads
             </dt>
-            <dd className="text-[clamp(18px,1.9vw,32px)] leading-none font-medium tabular-nums text-thread">
+            <dd className="text-[clamp(18px,1.9vw,32px)] leading-none font-medium tabular-nums text-ink/30">
               {pad(visibleLinks.length)}
             </dd>
           </div>
