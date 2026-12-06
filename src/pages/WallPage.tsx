@@ -58,7 +58,12 @@ export default function WallPage() {
             <p className="text-[clamp(9px,0.75vw,12px)] font-semibold tracking-[0.16em] text-ink/70 uppercase">
               <span className="label-box mr-2">③</span>품앗이 보드
             </p>
-            <p className="text-[clamp(11px,0.95vw,15px)] font-black tracking-[-0.02em]">ARTIWORK</p>
+            <img
+              src="/artiwork-logo.png"
+              alt="ARTIWORK"
+              draggable={false}
+              className="h-[clamp(12px,1.05vw,18px)] w-auto select-none"
+            />
           </div>
 
           <div className="mt-[1.5vh] flex flex-col items-center px-8 text-center">
